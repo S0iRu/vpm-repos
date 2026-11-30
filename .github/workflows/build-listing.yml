@@ -63,6 +63,24 @@ jobs:
         with:
           path: dist
 
+      # deploy-pages sometimes fails right after the upload because the
+      # artifact is not visible to the API yet ("Found 0 artifact(s)").
+      # Wait and retry instead of failing the whole run.
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deploy-1
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+
+      - name: Wait before retry
+        if: steps.deploy-1.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deploy-2
+        if: steps.deploy-1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Set page URL
+        id: deployment
+        if: always()
+        run: echo "page_url=${{ steps.deploy-1.outputs.page_url || steps.deploy-2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
