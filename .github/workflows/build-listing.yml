@@ -12,6 +12,8 @@ on:
       - source.json
       - site/index.html
       - site/forks.json
+      - package.json
+      - package-lock.json
       - .github/workflows/build-listing.yml
 
 permissions:
