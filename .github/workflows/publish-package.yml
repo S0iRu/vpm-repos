@@ -54,10 +54,10 @@ jobs:
       - name: Build zip
         if: steps.exists.outputs.exists != 'true'
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/vpm-dist"
+          mkdir -p "$RUNNER_TEMP/vpm-dist"
           (
             cd "${{ inputs.package_dir }}"
-            zip -r "$GITHUB_WORKSPACE/vpm-dist/${{ steps.pkg.outputs.name }}-${{ steps.pkg.outputs.version }}.zip" . \
+            zip -r "$RUNNER_TEMP/vpm-dist/${{ steps.pkg.outputs.name }}-${{ steps.pkg.outputs.version }}.zip" . \
               -x '.git' '.git/*' \
               -x '.github' '.github/*' \
               -x '.*'
@@ -78,7 +78,7 @@ jobs:
             --title "v${{ steps.pkg.outputs.version }}" \
             --notes "version ${{ steps.pkg.outputs.version }}" \
             "${{ inputs.package_dir }}/package.json" \
-            "$GITHUB_WORKSPACE/vpm-dist/${{ steps.pkg.outputs.name }}-${{ steps.pkg.outputs.version }}.zip"
+            "$RUNNER_TEMP/vpm-dist/${{ steps.pkg.outputs.name }}-${{ steps.pkg.outputs.version }}.zip"
 
       - name: Rebuild VPM listing
         if: steps.exists.outputs.exists != 'true'
